@@ -44,6 +44,11 @@
       "name": "valohai-run",
       "description": "Run and follow Valohai executions, pipelines and tasks",
       "source": "./valohai-run"
+    },
+    {
+      "name": "valohai-debug",
+      "description": "Diagnose failed, stuck or wrong Valohai executions, pipelines and tasks",
+      "source": "./valohai-debug"
     }
   ]
 }
