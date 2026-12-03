@@ -11,19 +11,19 @@
       "source": "./valohai-yaml-step"
     },
     {
-      "name": "valohai-migrate-parameters",
-      "description": "Migrate hardcoded parameters to Valohai inputs/parameters",
-      "source": "./valohai-migrate-parameters"
+      "name": "valohai-parameters",
+      "description": "Define Valohai parameters and wire them into code",
+      "source": "./valohai-parameters"
     },
     {
-      "name": "valohai-migrate-metrics",
-      "description": "Migrate metrics logging to Valohai metadata format",
-      "source": "./valohai-migrate-metrics"
+      "name": "valohai-metrics",
+      "description": "Track metrics on Valohai and read them back",
+      "source": "./valohai-metrics"
     },
     {
-      "name": "valohai-migrate-data",
-      "description": "Migrate data loading to Valohai inputs/outputs",
-      "source": "./valohai-migrate-data"
+      "name": "valohai-data",
+      "description": "Use Valohai inputs, outputs, datums and aliases",
+      "source": "./valohai-data"
     },
     {
       "name": "valohai-project-run",

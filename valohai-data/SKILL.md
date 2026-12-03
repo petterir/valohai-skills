@@ -1,6 +1,6 @@
 ---
-name: valohai-migrate-data
-description: Migrate data loading and model saving in ML code to use Valohai's input/output system. Use this skill when a user wants to configure data inputs from cloud storage (S3, Azure Blob, GCS), save model outputs to Valohai, replace hardcoded file paths, remove boto3/cloud SDK code, or set up the Valohai file I/O system. Triggers on mentions of inputs, outputs, data loading, model saving, S3, cloud storage, file paths, or Valohai data migration.
+name: valohai-data
+description: Read data through Valohai inputs and save results as Valohai outputs, and find the files and aliases a project already has. Use this skill when a user wants to configure data inputs from cloud storage (S3, Azure Blob, GCS), save model outputs to Valohai, replace hardcoded file paths, remove boto3/cloud SDK code, or set up the Valohai file I/O system. Triggers on mentions of inputs, outputs, data loading, model saving, S3, cloud storage, file paths, datum URLs, aliases, datasets, or migrating data loading to Valohai.
 license: Apache-2.0
 metadata:
   author: valohai
@@ -8,13 +8,34 @@ metadata:
 compatibility: Requires Python. Designed for Claude Code or similar AI coding agents.
 ---
 
-# Valohai Data I/O Migration
+# Valohai Data Inputs and Outputs
 
-Migrate data loading and model saving to use Valohai's managed input/output system. This eliminates cloud SDK boilerplate, handles authentication automatically, and enables full data lineage tracking.
+Load data and save models through Valohai's managed input/output system, in new code or in code that talks to cloud storage directly today. This eliminates cloud SDK boilerplate, handles authentication automatically, and enables full data lineage tracking.
 
 ## Philosophy
 
 Valohai separates data access from code. Inputs are declared in `valohai.yaml` with cloud storage URLs. Valohai downloads them to `/valohai/inputs/{name}/` before your code runs. Outputs are saved to `/valohai/outputs/` and automatically uploaded. No boto3, no credentials in code, no download logic.
+
+## Finding Existing Data
+
+Before adding an input, check what the project already has. Every output file of every execution is a datum with a stable `datum://` URL, and some have aliases.
+
+```shell
+# Newest files, with the execution that produced each
+vh --output-format json data list --count 50 2>/dev/null \
+  | jq -r '.[] | [.name, "datum://" + .id, "#\(.output_execution.counter // "-")", .size] | @tsv'
+
+# Aliases and the file each points to
+vh --output-format json alias list 2>/dev/null \
+  | jq -r '.[] | ["datum://" + .name, .datum.name, "datum://" + .datum.id] | @tsv'
+
+# The outputs of one execution
+vh --output-format json execution outputs 42 2>/dev/null | jq -r '.[] | [.name, "datum://" + .id] | @tsv'
+```
+
+Use a `datum://` URL or an alias as an input's `default`, or pass it for one run: `vh execution run train --adhoc --dataset=datum://<id>`. An alias is resolved to a file when the execution is created.
+
+A plain `https://` URL also works as an input. Whatever the source, the file lands at `/valohai/inputs/<input name>/<original file name>`.
 
 ## Step-by-Step: Inputs
 

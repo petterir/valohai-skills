@@ -1,7 +1,7 @@
 {
-  "name": "valohai-migrate-metrics",
+  "name": "valohai-parameters",
   "version": "1.0.0",
-  "description": "Migrate metrics logging to Valohai metadata format",
+  "description": "Define Valohai parameters and wire them into ML code",
   "author": "Valohai",
   "license": "Apache-2.0",
   "skills": [
