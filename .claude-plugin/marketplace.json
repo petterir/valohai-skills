@@ -59,6 +59,11 @@
       "name": "valohai-evaluate",
       "description": "Compare, trace and promote models trained on Valohai",
       "source": "./valohai-evaluate"
+    },
+    {
+      "name": "valohai-operate",
+      "description": "See, stop and clean up runs and manage project settings on Valohai",
+      "source": "./valohai-operate"
     }
   ]
 }
