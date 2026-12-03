@@ -12,6 +12,7 @@
     { "name": "valohai-cli-agent-usage", "source": "./valohai-cli-agent-usage" },
     { "name": "valohai-run", "source": "./valohai-run" },
     { "name": "valohai-debug", "source": "./valohai-debug" },
-    { "name": "valohai-experiment", "source": "./valohai-experiment" }
+    { "name": "valohai-experiment", "source": "./valohai-experiment" },
+    { "name": "valohai-evaluate", "source": "./valohai-evaluate" }
   ]
 }
