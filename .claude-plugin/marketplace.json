@@ -39,6 +39,11 @@
       "name": "valohai-cli-agent-usage",
       "description": "Use the Valohai CLI reliably from an AI agent",
       "source": "./valohai-cli-agent-usage"
+    },
+    {
+      "name": "valohai-run",
+      "description": "Run and follow Valohai executions, pipelines and tasks",
+      "source": "./valohai-run"
     }
   ]
 }
