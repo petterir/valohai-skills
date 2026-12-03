@@ -177,7 +177,7 @@ The helper script `valohai/prepare_data.py` contains the extraction and renaming
 | `description` | Help text shown in UI |
 | `category` | Group steps in UI (e.g., "Training", "Preprocessing") |
 | `environment` | Default compute environment (ID or name substring) |
-| `parameters` | Configurable values (see parameter migration skill) |
+| `parameters` | Configurable values (see `valohai-parameters`) |
 | `inputs` | Data files to download before execution |
 | `time-limit` | Max execution time (`"2h"`, `"1h 30m"`, or seconds) |
 | `no-output-timeout` | Kill if no stdout for this duration |
@@ -272,32 +272,13 @@ command:
   - python preprocess.py
   - python train.py {parameters}
 
-# PARAMETER SYNTAX - uses COLONS, not brackets or parentheses
-#
-# {parameters}              → all params as --name=value
-# {parameter:name}          → one param as --name=value
-# {parameter-value:name}    → one param as raw value only
-#
-# WRONG: {parameter-value[name]} {parameter[name]} {parameter(name)}
-# RIGHT: {parameter-value:name}  {parameter:name}  (always use colons!)
-
-# {parameters} - expands ALL parameters with --name=value format (preferred)
+# Parameters reach the program through a placeholder (see valohai-parameters)
+#   {parameters}            all parameters as --name=value (preferred)
+#   {parameter:name}        one parameter as --name=value
+#   {parameter-value:name}  one parameter as the raw value
 command:
   - python train.py {parameters}
 # Expands to: python train.py --epochs=50 --learning_rate=0.001
-
-# {parameter:name} - ONE parameter as --name=value (standalone, never after --)
-command:
-  - python train.py --model /valohai/inputs/model/*.onnx {parameter:conf} {parameter:iou}
-# Expands to: python train.py --model /valohai/inputs/model/*.onnx --conf=0.5 --iou=0.7
-
-# {parameter-value:name} - ONE parameter as RAW VALUE ONLY (no --name= prefix)
-command:
-  - python train.py --threshold {parameter-value:threshold}
-# Expands to: python train.py --threshold 0.5
-
-# WRONG - never combine --flag={parameter:name}, it double-wraps the argument
-# --conf={parameter:conf} expands to --conf=--conf=0.5 which BREAKS argparse
 
 # Install from different sources
 command:
@@ -311,24 +292,24 @@ command:
   - python preprocess.py && python train.py {parameters}
 ```
 
-**IMPORTANT: Non-interactive commands and shell isolation.**
+A parameter is passed to the program only when the command contains a placeholder for it. The full placeholder rules, the `pass-as` formats and the common mistakes are in `valohai-parameters`.
 
-Each YAML list item runs in a **separate shell**. This means `export` on one line does NOT carry over to the next. Chain commands that share environment on the same line:
+**IMPORTANT: How a list of commands runs.**
+
+The list items run in order in **one shell**. An `export` or `cd` on one line applies to the lines after it.
+
+The execution's status comes from the **last** command only. If an earlier command fails and a later one succeeds, the execution is marked `complete`. Start the list with `set -e` so the step stops at the first failure:
 
 ```yaml
-# WRONG - export doesn't carry to the next line (separate shells)
 command:
+  - set -e
   - export DEBIAN_FRONTEND=noninteractive
-  - apt-get update && apt-get install -y tzdata   # WILL STILL PROMPT
-
-# CORRECT - chain export on the same line so it applies to both commands
-command:
-  - DEBIAN_FRONTEND=noninteractive apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y tzdata
+  - apt-get update && apt-get install -y tzdata
   - pip install -r requirements.txt
   - python train.py {parameters}
 ```
 
-Always use `-y` (or `--yes`) and `DEBIAN_FRONTEND=noninteractive` with `apt-get install`. Executions run unattended - any interactive prompt will hang the execution indefinitely.
+Always use `-y` (or `--yes`) and `DEBIAN_FRONTEND=noninteractive` with `apt-get install`. Executions run unattended - any interactive prompt will hang the execution until its time limit.
 
 ### 8. Environment Variables
 
@@ -462,7 +443,7 @@ If `vh lint` reports errors, fix them before proceeding. Common issues:
 Once lint passes, test with a run:
 
 ```shell
-vh execution run step-name --adhoc --watch
+vh execution run step-name --adhoc
 ```
 
 ## Edge Cases
@@ -470,9 +451,9 @@ vh execution run step-name --adhoc --watch
 - The `valohai.yaml` file must be in the repository root
 - Step names must be unique within the YAML file
 - Step names can contain letters, numbers, spaces, hyphens, and parentheses
-- If `{parameters}` is not in the command, parameters are appended to the last command
+- If the command has no `{parameters}` or other parameter placeholder, the parameters are not passed to the program at all
 - Multiple YAML files can be used via imports (see Valohai docs on multi-file YAML)
-- Commands run sequentially; if one fails, subsequent commands don't execute
+- Commands run sequentially; without `set -e`, a failing command does not stop the ones after it
 - The working directory inside the container is `/valohai/repository/`
-- Each YAML command list item runs in a separate shell - `export` on one line won't carry to the next
+- The items of a command list run in one shell, and only the last one's exit code sets the execution's status - start the list with `set -e`
 - Always use non-interactive flags (`-y`, `DEBIAN_FRONTEND=noninteractive`) for package installs - executions have no TTY
