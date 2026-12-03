@@ -34,6 +34,11 @@
       "name": "valohai-design-pipelines",
       "description": "Design and configure Valohai pipelines",
       "source": "./valohai-design-pipelines"
+    },
+    {
+      "name": "valohai-agent-usage",
+      "description": "Work with Valohai from an AI agent through the MCP server and the CLI",
+      "source": "./valohai-agent-usage"
     }
   ]
 }
