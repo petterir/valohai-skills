@@ -449,15 +449,14 @@ Fix all lint errors before attempting to run the pipeline.
 # Run with local code
 vh pipeline run training-pipeline --adhoc
 
-# Run from Git
-vh pipeline run training-pipeline
+# Override a node's parameter, and a pipeline-level parameter
+vh pipeline run training-pipeline --adhoc --train.epochs=200 --learning_rate=0.0001
 
-# Override node parameters
-vh pipeline run training-pipeline --adhoc --train.epochs=200
-
-# Override pipeline-level parameters
-vh pipeline run training-pipeline --adhoc --learning_rate=0.0001
+# Rerun after changing a late node, reusing the early nodes of pipeline 12
+vh pipeline run training-pipeline --adhoc --reuse=12:preprocess,train
 ```
+
+`valohai-run` covers the rest: running from a commit, following a pipeline's nodes, and stopping. `valohai-debug` covers finding the node that failed. To start the pipeline from another service over HTTP, `vh pipeline convert-to-api` prints the API payload for it.
 
 ## Edge Cases
 

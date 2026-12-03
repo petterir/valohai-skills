@@ -7,7 +7,7 @@
     { "name": "valohai-parameters", "source": "./valohai-parameters" },
     { "name": "valohai-metrics", "source": "./valohai-metrics" },
     { "name": "valohai-data", "source": "./valohai-data" },
-    { "name": "valohai-project-run", "source": "./valohai-project-run" },
+    { "name": "valohai-project-setup", "source": "./valohai-project-setup" },
     { "name": "valohai-design-pipelines", "source": "./valohai-design-pipelines" },
     { "name": "valohai-cli-agent-usage", "source": "./valohai-cli-agent-usage" },
     { "name": "valohai-run", "source": "./valohai-run" },
