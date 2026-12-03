@@ -39,6 +39,11 @@
       "name": "valohai-agent-usage",
       "description": "Work with Valohai from an AI agent through the MCP server and the CLI",
       "source": "./valohai-agent-usage"
+    },
+    {
+      "name": "valohai-run",
+      "description": "Run and follow Valohai executions, pipelines and tasks",
+      "source": "./valohai-run"
     }
   ]
 }
