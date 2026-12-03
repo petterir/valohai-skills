@@ -10,6 +10,7 @@
     { "name": "valohai-project-run", "source": "./valohai-project-run" },
     { "name": "valohai-design-pipelines", "source": "./valohai-design-pipelines" },
     { "name": "valohai-cli-agent-usage", "source": "./valohai-cli-agent-usage" },
-    { "name": "valohai-run", "source": "./valohai-run" }
+    { "name": "valohai-run", "source": "./valohai-run" },
+    { "name": "valohai-debug", "source": "./valohai-debug" }
   ]
 }
