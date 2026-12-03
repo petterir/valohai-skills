@@ -54,6 +54,11 @@
       "name": "valohai-experiment",
       "description": "Run sweeps and compare Valohai executions to find better parameters",
       "source": "./valohai-experiment"
+    },
+    {
+      "name": "valohai-evaluate",
+      "description": "Compare, trace and promote models trained on Valohai",
+      "source": "./valohai-evaluate"
     }
   ]
 }
