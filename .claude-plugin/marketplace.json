@@ -34,6 +34,11 @@
       "name": "valohai-design-pipelines",
       "description": "Design and configure Valohai pipelines",
       "source": "./valohai-design-pipelines"
+    },
+    {
+      "name": "valohai-cli-agent-usage",
+      "description": "Use the Valohai CLI reliably from an AI agent",
+      "source": "./valohai-cli-agent-usage"
     }
   ]
 }
