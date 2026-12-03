@@ -1,6 +1,6 @@
 ---
-name: valohai-migrate-metrics
-description: Add metrics and metadata tracking to ML code for Valohai. Use this skill when a user wants to track training metrics (loss, accuracy, F1, etc.), log experiment metadata, enable real-time metric visualization, or compare experiments in Valohai. Triggers on mentions of metrics, metadata, experiment tracking, logging accuracy/loss, or Valohai metric migration.
+name: valohai-metrics
+description: Add metrics and metadata tracking to ML code for Valohai. Use this skill when a user wants to track training metrics (loss, accuracy, F1, etc.), log experiment metadata, enable real-time metric visualization, or compare experiments in Valohai. Triggers on mentions of metrics, metadata, experiment tracking, logging accuracy/loss, reading metrics back from a run, or migrating metric logging to Valohai.
 license: Apache-2.0
 metadata:
   author: valohai
@@ -8,7 +8,7 @@ metadata:
 compatibility: Requires Python. Designed for Claude Code or similar AI coding agents.
 ---
 
-# Valohai Metrics/Metadata Migration
+# Valohai Metrics and Metadata
 
 Add metrics tracking to ML code so Valohai automatically captures, visualizes, and enables comparison across experiments. No special libraries required - just print JSON to stdout.
 
@@ -266,6 +266,19 @@ model = xgb.train(
 - **Multi-execution comparison**: Overlay metrics from multiple runs on the same chart
 - **CSV/JSON export**: Download metric data for external analysis
 - **Pipeline conditions**: Use metrics to control pipeline flow (e.g., stop if accuracy > threshold)
+
+### 6. Reading Metrics Back
+
+Valohai keeps the latest value of each key per execution, in the field `cumulative_metadata`. Check it after the first run, using the counter the run command printed; `null` means no JSON line was captured.
+
+```shell
+vh --output-format json execution info "$counter" 2>/dev/null | jq .cumulative_metadata
+
+# The JSON lines as the run printed them
+vh execution logs "$counter" --all --no-status --no-stderr
+```
+
+Because only the latest value is kept there, print a final summary line with the values you want to compare runs on, such as `best_val_loss`. See `valohai-experiment` for ranking many runs by a metric and `valohai-evaluate` for comparing models.
 
 ## Best Practices
 

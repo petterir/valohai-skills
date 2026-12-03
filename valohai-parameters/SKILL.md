@@ -1,6 +1,6 @@
 ---
-name: valohai-migrate-parameters
-description: Migrate hardcoded values, hyperparameters, and configuration values in ML code to Valohai parameters. Use this skill when a user wants to make their ML scripts configurable through Valohai, expose hyperparameters for tuning, externalize configuration values, convert hardcoded values to command-line arguments, or add parameter definitions to valohai.yaml. Triggers on mentions of parameters, hyperparameters, configuration, argparse, configurable training, or Valohai parameter migration.
+name: valohai-parameters
+description: Define Valohai parameters for hyperparameters and configuration values, and wire them into ML code. Use this skill when a user wants to make their ML scripts configurable through Valohai, expose hyperparameters for tuning, externalize configuration values, convert hardcoded values to command-line arguments, or add parameter definitions to valohai.yaml. Triggers on mentions of parameters, hyperparameters, configuration, argparse, configurable training, or migrating hardcoded values to Valohai parameters.
 license: Apache-2.0
 metadata:
   author: valohai
@@ -8,9 +8,9 @@ metadata:
 compatibility: Requires Python. Designed for Claude Code or similar AI coding agents.
 ---
 
-# Valohai Parameter Migration
+# Valohai Parameters
 
-Migrate hardcoded values in ML code to Valohai-managed parameters. Parameters cover both **hyperparameters** (learning rate, epochs, batch size) and **configuration values** (model name, output format, feature flags, thresholds, file paths). This makes jobs configurable without code changes, enables experiment tracking, hyperparameter sweeps, and reproducibility.
+Declare the values a job can be run with as Valohai parameters, whether the code is new or has them hardcoded today. Parameters cover both **hyperparameters** (learning rate, epochs, batch size) and **configuration values** (model name, output format, feature flags, thresholds, file paths). This makes jobs configurable without code changes, enables experiment tracking, hyperparameter sweeps, and reproducibility.
 
 ## Philosophy
 
@@ -302,16 +302,18 @@ This catches common issues like invalid parameter types, missing fields, bad ind
 Once parameters are defined, users can override them without changing code:
 
 ```shell
-# Via CLI
-vh execution run train-model --epochs=100 --learning_rate=0.0001 --adhoc
+# Via CLI. Underscores in a parameter name become dashes in the flag.
+vh execution run train-model --adhoc --epochs=100 --learning-rate=0.0001
 
 # Parameters also appear in the Valohai web UI for easy changes
 ```
+
+`vh execution run train-model --adhoc --help` lists the exact flags. See `valohai-run` for running, and `valohai-experiment` for sweeping a parameter over many values.
 
 ## Edge Cases
 
 - If code already uses argparse, just add the matching `parameters` section to `valohai.yaml` - no code changes needed
 - Parameter names in YAML must match the argparse argument names (without the `--` prefix)
-- Use underscores in parameter names for consistency (both `--learning_rate` and `--learning-rate` work)
+- Use underscores in parameter names for consistency. The program receives `--learning_rate=...` as declared, while the `vh` CLI override flag is `--learning-rate`
 - Flag parameters: when false, nothing is passed to the command line (the argparse default handles it)
-- The `{parameters}` placeholder is optional - if omitted, Valohai appends parameters to the last command
+- A parameter only reaches the program if the command contains `{parameters}` or a placeholder for it. Without one, the value is recorded on the execution but never passed
