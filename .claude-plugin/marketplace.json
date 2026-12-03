@@ -64,6 +64,11 @@
       "name": "valohai-operate",
       "description": "See, stop and clean up runs and manage project settings on Valohai",
       "source": "./valohai-operate"
+    },
+    {
+      "name": "valohai-migrate-project",
+      "description": "Migrate an existing ML project to Valohai, stage by stage",
+      "source": "./valohai-migrate-project"
     }
   ]
 }
