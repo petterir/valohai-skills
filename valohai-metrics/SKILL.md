@@ -10,11 +10,15 @@ compatibility: Requires Python. Designed for Claude Code or similar AI coding ag
 
 # Valohai Metrics and Metadata
 
-Add metrics tracking to ML code so Valohai automatically captures, visualizes, and enables comparison across experiments. No special libraries required - just print JSON to stdout.
+Add metrics tracking to ML code so Valohai automatically captures, visualizes, and enables comparison across experiments.
+No special libraries required - just print JSON to stdout.
 
 ## Philosophy
 
-Valohai captures metrics by detecting JSON printed to stdout during execution. This is deliberately simple and framework-agnostic. No SDK imports, no decorators, no special API calls. Just `print(json.dumps({...}))`.
+Valohai captures metrics by detecting JSON printed to stdout during execution.
+This is deliberately simple and framework-agnostic.
+No SDK imports, no decorators, no special API calls.
+Just `print(json.dumps({...}))`.
 
 ## Step-by-Step Instructions
 
@@ -40,7 +44,8 @@ import json
 print(json.dumps({"accuracy": 0.92, "loss": 0.08}))
 ```
 
-**CRITICAL: Group all metrics from the same moment into a single `json.dumps()` call.** Each `print(json.dumps(...))` creates one metadata event with one timestamp. If you print metrics separately, Valohai treats them as disconnected events and they cannot be correlated.
+**CRITICAL: Group all metrics from the same moment into a single `json.dumps()` call.** Each `print(json.dumps(...))` creates one metadata event with one timestamp.
+If you print metrics separately, Valohai treats them as disconnected events and they cannot be correlated.
 
 ```python
 # WRONG - 4 disconnected events, can't be correlated or plotted together
@@ -269,7 +274,8 @@ model = xgb.train(
 
 ### 6. Reading Metrics Back
 
-Valohai keeps the latest value of each key per execution, in the field `cumulative_metadata`. Check it after the first run, using the counter the run command printed; `null` means no JSON line was captured.
+Valohai keeps the latest value of each key per execution, in the field `cumulative_metadata`.
+Check it after the first run, using the counter the run command printed; `null` means no JSON line was captured.
 
 ```shell
 vh --output-format json execution info "$counter" 2>/dev/null | jq .cumulative_metadata
@@ -278,11 +284,13 @@ vh --output-format json execution info "$counter" 2>/dev/null | jq .cumulative_m
 vh execution logs "$counter" --all --no-status --no-stderr
 ```
 
-Because only the latest value is kept there, print a final summary line with the values you want to compare runs on, such as `best_val_loss`. See `valohai-experiment` for ranking many runs by a metric and `valohai-evaluate` for comparing models.
+Because only the latest value is kept there, print a final summary line with the values you want to compare runs on, such as `best_val_loss`.
+See `valohai-experiment` for ranking many runs by a metric and `valohai-evaluate` for comparing models.
 
 ## Best Practices
 
-1. **One event = one `json.dumps()`** - all metrics from the same moment MUST be in a single print. Separate prints create disconnected events that can't be correlated
+1. **One event = one `json.dumps()`** - all metrics from the same moment MUST be in a single print.
+   Separate prints create disconnected events that can't be correlated
 2. **Log progressively** throughout training, not just final results - enables real-time monitoring
 3. **Use consistent metric names** across experiments for meaningful comparison
 4. **Include a step/epoch counter** as a metric for proper time-series alignment
@@ -291,7 +299,9 @@ Because only the latest value is kept there, print a final summary line with the
 7. **Ensure valid JSON** - use `json.dumps()` rather than manual string formatting
 8. **Add context fields** like `phase: "training"` or `phase: "validation"` to distinguish metrics
 9. **Log at reasonable intervals** - every epoch is good; every batch may be too noisy unless filtered
-10. **Stay under 50 events/second** - Valohai enforces a rate limit of 500 JSON events per 10 seconds (50/s). Exceeding this triggers a warning and **events will be dropped silently**. If logging per-batch metrics, add a frequency filter (e.g., every N batches) to stay well under this limit
+10. **Stay under 50 events/second** - Valohai enforces a rate limit of 500 JSON events per 10 seconds (50/s).
+    Exceeding this triggers a warning and **events will be dropped silently**.
+    If logging per-batch metrics, add a frequency filter (e.g., every N batches) to stay well under this limit
 
 ## Edge Cases
 
@@ -302,4 +312,5 @@ Because only the latest value is kept there, print a final summary line with the
 - Boolean values are supported
 - Metrics can be used in pipeline edge conditions: `metadata.accuracy >= 0.9`
 - If using `print()` with frameworks that also print to stdout, the JSON lines are still correctly identified
-- **Rate limit**: More than 500 JSON events per 10 seconds triggers `More than 50.0 events per second are being written to stdout; some are ignored.` — dropped events are lost permanently. Use batch-level filtering (`if batch_idx % N == 0`) to control output rate
+- **Rate limit**: More than 500 JSON events per 10 seconds triggers `More than 50.0 events per second are being written to stdout; some are ignored.` — dropped events are lost permanently.
+  Use batch-level filtering (`if batch_idx % N == 0`) to control output rate

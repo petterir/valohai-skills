@@ -32,7 +32,8 @@ npx skills add valohai/valohai-skills --all
 
 ## Renamed Skills
 
-Four skills were renamed. If you installed them before the rename, remove the old directories and install again; the old names are no longer published.
+Four skills were renamed.
+If you installed them before the rename, remove the old directories and install again; the old names are no longer published.
 
 | Old name | New name |
 |----------|----------|
@@ -43,7 +44,8 @@ Four skills were renamed. If you installed them before the rename, remove the ol
 
 ## Migrating an Existing Project
 
-[`valohai-migrate-project`](./valohai-migrate-project/) holds the full sequence and the check after each stage. In short:
+[`valohai-migrate-project`](./valohai-migrate-project/) holds the full sequence and the check after each stage.
+In short:
 
 1. **Survey** the project: entry points, configuration, data flow, dependencies
 2. **Set up the project** (`valohai-project-setup`)
@@ -56,11 +58,14 @@ Four skills were renamed. If you installed them before the rename, remove the ol
 
 ## Using the Skills From an Agent Without a Terminal User
 
-The `vh` CLI was built for people: some commands ask questions and the default output is a table. An agent running unattended should read `valohai-cli-agent-usage` first. It covers the environment variables, the JSON output option, and how to avoid every prompt.
+The `vh` CLI was built for people: some commands ask questions and the default output is a table.
+An agent running unattended should read `valohai-cli-agent-usage` first.
+It covers the environment variables, the JSON output option, and how to avoid every prompt.
 
 ## Philosophy
 
-Valohai follows a **YAML-over-SDK** approach: your ML code should not be entangled with the platform. Configuration lives in `valohai.yaml`, and your code remains portable and framework-agnostic.
+Valohai follows a **YAML-over-SDK** approach: your ML code should not be entangled with the platform.
+Configuration lives in `valohai.yaml`, and your code remains portable and framework-agnostic.
 
 ## License
 

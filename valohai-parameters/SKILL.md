@@ -10,17 +10,23 @@ compatibility: Requires Python. Designed for Claude Code or similar AI coding ag
 
 # Valohai Parameters
 
-Declare the values a job can be run with as Valohai parameters, whether the code is new or has them hardcoded today. Parameters cover both **hyperparameters** (learning rate, epochs, batch size) and **configuration values** (model name, output format, feature flags, thresholds, file paths). This makes jobs configurable without code changes, enables experiment tracking, hyperparameter sweeps, and reproducibility.
+Declare the values a job can be run with as Valohai parameters, whether the code is new or has them hardcoded today.
+Parameters cover both **hyperparameters** (learning rate, epochs, batch size) and **configuration values** (model name, output format, feature flags, thresholds, file paths).
+This makes jobs configurable without code changes, enables experiment tracking, hyperparameter sweeps, and reproducibility.
 
 ## Philosophy
 
-Valohai follows a **YAML-over-SDK** approach. Your ML code should not be entangled with the platform. Parameters are declared in `valohai.yaml` and injected as command-line arguments. Your code uses standard Python `argparse` to receive them.
+Valohai follows a **YAML-over-SDK** approach.
+Your ML code should not be entangled with the platform.
+Parameters are declared in `valohai.yaml` and injected as command-line arguments.
+Your code uses standard Python `argparse` to receive them.
 
 ## Step-by-Step Instructions
 
 ### 1. Identify Hardcoded Values
 
-Scan the user's ML code for hardcoded values that should be configurable. Parameters are not just for hyperparameters — any value that a user might want to change between runs belongs here:
+Scan the user's ML code for hardcoded values that should be configurable.
+Parameters are not just for hyperparameters — any value that a user might want to change between runs belongs here:
 
 - **Training hyperparameters**: learning rate, batch size, epochs, dropout rate, weight decay
 - **Model architecture**: hidden layers, units per layer, activation functions, model type/name
@@ -86,13 +92,17 @@ Add a `parameters` section to the step definition:
 
 ### Command Interpolation: How Parameters Get Passed
 
-Valohai supports several placeholders in the `command` field. Understanding the difference is critical to avoid argument parsing errors.
+Valohai supports several placeholders in the `command` field.
+Understanding the difference is critical to avoid argument parsing errors.
 
-**SYNTAX WARNING**: The delimiter is always a **colon** (`:`), never brackets or parentheses. `{parameter-value:name}` is correct. `{parameter-value[name]}` and `{parameter(name)}` are WRONG and will silently fail.
+**SYNTAX WARNING**: The delimiter is always a **colon** (`:`), never brackets or parentheses.
+`{parameter-value:name}` is correct.
+`{parameter-value[name]}` and `{parameter(name)}` are WRONG and will silently fail.
 
 #### `{parameters}` - Preferred approach
 
-Expands to ALL parameters with their `pass-as` format (default: `--name=value`). This is the safest and most common approach:
+Expands to ALL parameters with their `pass-as` format (default: `--name=value`).
+This is the safest and most common approach:
 
 ```yaml
 command:
@@ -102,7 +112,8 @@ command:
 
 #### `{parameter:name}` - Single parameter with pass-as format
 
-Expands to the full `--name=value` formatted string for one parameter. Useful when parameters need to go in specific positions:
+Expands to the full `--name=value` formatted string for one parameter.
+Useful when parameters need to go in specific positions:
 
 ```yaml
 command:
@@ -112,7 +123,8 @@ command:
 
 #### `{parameter-value:name}` - Raw value only
 
-Expands to just the raw value, without the `--name=` prefix. Use this when you need to embed the value into a custom argument format:
+Expands to just the raw value, without the `--name=` prefix.
+Use this when you need to embed the value into a custom argument format:
 
 ```yaml
 command:
@@ -139,7 +151,11 @@ command:
 # Expands to: python main.py --conf=0.5 --iou=0.7
 ```
 
-**Rule of thumb**: Use `{parameters}` to pass all parameters. Use `{parameter:name}` when you need specific parameters in specific positions. Only use `{parameter-value:name}` when embedding a value into a custom format. Never combine `--flag={parameter:name}` - that double-wraps the argument. **Always use colons** — `{parameter-value:name}` not `{parameter-value[name]}`.
+**Rule of thumb**: Use `{parameters}` to pass all parameters.
+Use `{parameter:name}` when you need specific parameters in specific positions.
+Only use `{parameter-value:name}` when embedding a value into a custom format.
+Never combine `--flag={parameter:name}` - that double-wraps the argument.
+**Always use colons** — `{parameter-value:name}` not `{parameter-value[name]}`.
 
 ### 4. Parameter Types Reference
 
@@ -193,7 +209,8 @@ parameters:
 
 #### Flag with Boolean Pass-Through
 
-By default, flags only pass the flag name when true and pass nothing when false. For explicit true/false:
+By default, flags only pass the flag name when true and pass nothing when false.
+For explicit true/false:
 
 ```yaml
 parameters:
@@ -295,7 +312,8 @@ model.fit(x_train, y_train, epochs=args.epochs, batch_size=args.batch_size)
 vh lint
 ```
 
-This catches common issues like invalid parameter types, missing fields, bad indentation, and duplicate names. Fix any errors before proceeding.
+This catches common issues like invalid parameter types, missing fields, bad indentation, and duplicate names.
+Fix any errors before proceeding.
 
 ## Overriding Parameters at Runtime
 
@@ -308,12 +326,15 @@ vh execution run train-model --adhoc --epochs=100 --learning-rate=0.0001
 # Parameters also appear in the Valohai web UI for easy changes
 ```
 
-`vh execution run train-model --adhoc --help` lists the exact flags. See `valohai-run` for running, and `valohai-experiment` for sweeping a parameter over many values.
+`vh execution run train-model --adhoc --help` lists the exact flags.
+See `valohai-run` for running, and `valohai-experiment` for sweeping a parameter over many values.
 
 ## Edge Cases
 
 - If code already uses argparse, just add the matching `parameters` section to `valohai.yaml` - no code changes needed
 - Parameter names in YAML must match the argparse argument names (without the `--` prefix)
-- Use underscores in parameter names for consistency. The program receives `--learning_rate=...` as declared, while the `vh` CLI override flag is `--learning-rate`
+- Use underscores in parameter names for consistency.
+  The program receives `--learning_rate=...` as declared, while the `vh` CLI override flag is `--learning-rate`
 - Flag parameters: when false, nothing is passed to the command line (the argparse default handles it)
-- A parameter only reaches the program if the command contains `{parameters}` or a placeholder for it. Without one, the value is recorded on the execution but never passed
+- A parameter only reaches the program if the command contains `{parameters}` or a placeholder for it.
+  Without one, the value is recorded on the execution but never passed

@@ -10,19 +10,26 @@ compatibility: Requires Python. Designed for Claude Code or similar AI coding ag
 
 # Create Valohai YAML Steps
 
-Create and configure `valohai.yaml` step definitions that describe how ML code should run on Valohai. A step defines the Docker image, commands, parameters, and inputs for an execution.
+Create and configure `valohai.yaml` step definitions that describe how ML code should run on Valohai.
+A step defines the Docker image, commands, parameters, and inputs for an execution.
 
 ## Philosophy
 
-The `valohai.yaml` file is the single source of truth for your ML workflows. It lives in the repository root and is version-controlled alongside your code. Your code stays framework-agnostic and portable - all platform configuration is in this file.
+The `valohai.yaml` file is the single source of truth for your ML workflows.
+It lives in the repository root and is version-controlled alongside your code.
+Your code stays framework-agnostic and portable - all platform configuration is in this file.
 
 ## Step-by-Step Instructions
 
 ### Design Principle: Steps Should Run Independently
 
-**IMPORTANT**: Every step should be runnable on its own, without relying on a pipeline to provide its inputs. Whenever possible, set a `default` value for inputs so users can test and debug individual steps via `vh execution run step-name --adhoc` without needing to run the full pipeline first. Pipeline edges override these defaults at runtime.
+**IMPORTANT**: Every step should be runnable on its own, without relying on a pipeline to provide its inputs.
+Whenever possible, set a `default` value for inputs so users can test and debug individual steps via `vh execution run step-name --adhoc` without needing to run the full pipeline first.
+Pipeline edges override these defaults at runtime.
 
-Look for default values in the existing code, README, documentation, config files, or data paths already referenced in the project. Only add a default if you can find a real, meaningful value. Do not invent placeholder URLs or dummy paths.
+Look for default values in the existing code, README, documentation, config files, or data paths already referenced in the project.
+Only add a default if you can find a real, meaningful value.
+Do not invent placeholder URLs or dummy paths.
 
 ### 1. Analyze the Project
 
@@ -59,7 +66,9 @@ Select an appropriate base image:
 
 ### 3. Install Dependencies in Commands
 
-**IMPORTANT**: The Docker image is a clean base environment. Your project's dependencies (from `requirements.txt`, `pyproject.toml`, `environment.yml`, etc.) are NOT pre-installed. You must install them as part of the step commands BEFORE running your script, otherwise you'll get `ModuleNotFoundError`.
+**IMPORTANT**: The Docker image is a clean base environment.
+Your project's dependencies (from `requirements.txt`, `pyproject.toml`, `environment.yml`, etc.) are NOT pre-installed.
+You must install them as part of the step commands BEFORE running your script, otherwise you'll get `ModuleNotFoundError`.
 
 Look for dependency files in the project:
 
@@ -77,7 +86,8 @@ Always place install commands before any Python script execution in the `command
 
 ### 4. Keep Commands Simple — Use Helper Scripts
 
-**IMPORTANT**: Step commands in `valohai.yaml` must be simple and human-readable. Never put bash loops, inline Python one-liners, complex piped commands, or multi-line logic directly in the `command` list.
+**IMPORTANT**: Step commands in `valohai.yaml` must be simple and human-readable.
+Never put bash loops, inline Python one-liners, complex piped commands, or multi-line logic directly in the `command` list.
 
 If a step needs non-trivial setup or orchestration logic (e.g., downloading extra resources, converting formats, running multiple sub-steps), **create a helper Python script** in a `valohai/` folder and call it from the command:
 
@@ -96,7 +106,8 @@ command:
   - python train.py {parameters}
 ```
 
-The helper script `valohai/prepare_data.py` contains the extraction and renaming logic. This keeps the YAML readable, the logic testable, and avoids shell quoting nightmares.
+The helper script `valohai/prepare_data.py` contains the extraction and renaming logic.
+This keeps the YAML readable, the logic testable, and avoids shell quoting nightmares.
 
 **Rule of thumb**: If a command line is longer than ~80 characters or uses shell control flow (loops, conditionals, subshells), move it to a helper script.
 
@@ -292,13 +303,17 @@ command:
   - python preprocess.py && python train.py {parameters}
 ```
 
-A parameter is passed to the program only when the command contains a placeholder for it. The full placeholder rules, the `pass-as` formats and the common mistakes are in `valohai-parameters`.
+A parameter is passed to the program only when the command contains a placeholder for it.
+The full placeholder rules, the `pass-as` formats and the common mistakes are in `valohai-parameters`.
 
 **IMPORTANT: How a list of commands runs.**
 
-The list items run in order in **one shell**. An `export` or `cd` on one line applies to the lines after it.
+The list items run in order in **one shell**.
+An `export` or `cd` on one line applies to the lines after it.
 
-The execution's status comes from the **last** command only. If an earlier command fails and a later one succeeds, the execution is marked `complete`. Start the list with `set -e` so the step stops at the first failure:
+The execution's status comes from the **last** command only.
+If an earlier command fails and a later one succeeds, the execution is marked `complete`.
+Start the list with `set -e` so the step stops at the first failure:
 
 ```yaml
 command:
@@ -309,7 +324,8 @@ command:
   - python train.py {parameters}
 ```
 
-Always use `-y` (or `--yes`) and `DEBIAN_FRONTEND=noninteractive` with `apt-get install`. Executions run unattended - any interactive prompt will hang the execution until its time limit.
+Always use `-y` (or `--yes`) and `DEBIAN_FRONTEND=noninteractive` with `apt-get install`.
+Executions run unattended - any interactive prompt will hang the execution until its time limit.
 
 ### 8. Environment Variables
 
@@ -427,13 +443,15 @@ Always use `-y` (or `--yes`) and `DEBIAN_FRONTEND=noninteractive` with `apt-get 
 
 ## Validation
 
-**IMPORTANT**: Always run `vh lint` after creating or modifying `valohai.yaml`. This validates the YAML syntax, checks parameter types, verifies input/output definitions, and catches common mistakes before you attempt to run anything.
+**IMPORTANT**: Always run `vh lint` after creating or modifying `valohai.yaml`.
+This validates the YAML syntax, checks parameter types, verifies input/output definitions, and catches common mistakes before you attempt to run anything.
 
 ```shell
 vh lint
 ```
 
-If `vh lint` reports errors, fix them before proceeding. Common issues:
+If `vh lint` reports errors, fix them before proceeding.
+Common issues:
 - Indentation errors (YAML is whitespace-sensitive)
 - Missing required fields (`name`, `image`, `command`)
 - Invalid parameter types (must be `integer`, `float`, `string`, or `flag`)
