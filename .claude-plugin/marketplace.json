@@ -26,9 +26,9 @@
       "source": "./valohai-data"
     },
     {
-      "name": "valohai-project-run",
-      "description": "Run Valohai executions and pipelines via CLI",
-      "source": "./valohai-project-run"
+      "name": "valohai-project-setup",
+      "description": "Set up the CLI and create or link a Valohai project",
+      "source": "./valohai-project-setup"
     },
     {
       "name": "valohai-design-pipelines",
