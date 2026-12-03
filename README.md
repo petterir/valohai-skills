@@ -32,7 +32,8 @@ npx skills add valohai/valohai-skills --all
 
 ## Renamed Skills
 
-Four skills were renamed. If you installed them before the rename, remove the old directories and install again; the old names are no longer published.
+Four skills were renamed.
+If you installed them before the rename, remove the old directories and install again; the old names are no longer published.
 
 | Old name | New name |
 |----------|----------|
@@ -43,7 +44,8 @@ Four skills were renamed. If you installed them before the rename, remove the ol
 
 ## Migrating an Existing Project
 
-[`valohai-migrate-project`](./valohai-migrate-project/) holds the full sequence and the check after each stage. In short:
+[`valohai-migrate-project`](./valohai-migrate-project/) holds the full sequence and the check after each stage.
+In short:
 
 1. **Survey** the project: entry points, configuration, data flow, dependencies
 2. **Set up the project** (`valohai-project-setup`)
@@ -56,13 +58,17 @@ Four skills were renamed. If you installed them before the rename, remove the ol
 
 ## Using the Skills From an Agent
 
-An agent reaches Valohai through the tools of the [Valohai MCP server](https://github.com/valohai/valohai-mcp), through the `vh` CLI, or both. The MCP server needs nothing installed and works where there is no shell, but it cannot see local files. The CLI runs uncommitted code, validates `valohai.yaml` and downloads outputs, but it was built for people: some commands ask questions and the default output is a table.
+An agent reaches Valohai through the tools of the [Valohai MCP server](https://github.com/valohai/valohai-mcp), through the `vh` CLI, or both.
+The MCP server needs nothing installed and works where there is no shell, but it cannot see local files.
+The CLI runs uncommitted code, validates `valohai.yaml` and downloads outputs, but it was built for people: some commands ask questions and the default output is a table.
 
-An agent should read `valohai-agent-usage` first. It says which route to take for each action, how to connect the MCP server, and how to run `vh` without prompts.
+An agent should read `valohai-agent-usage` first.
+It says which route to take for each action, how to connect the MCP server, and how to run `vh` without prompts.
 
 ## Philosophy
 
-Valohai follows a **YAML-over-SDK** approach: your ML code should not be entangled with the platform. Configuration lives in `valohai.yaml`, and your code remains portable and framework-agnostic.
+Valohai follows a **YAML-over-SDK** approach: your ML code should not be entangled with the platform.
+Configuration lives in `valohai.yaml`, and your code remains portable and framework-agnostic.
 
 ## License
 

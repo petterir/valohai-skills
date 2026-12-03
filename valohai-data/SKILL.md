@@ -10,15 +10,21 @@ compatibility: Requires Python. Designed for Claude Code or similar AI coding ag
 
 # Valohai Data Inputs and Outputs
 
-Load data and save models through Valohai's managed input/output system, in new code or in code that talks to cloud storage directly today. This eliminates cloud SDK boilerplate, handles authentication automatically, and enables full data lineage tracking.
+Load data and save models through Valohai's managed input/output system, in new code or in code that talks to cloud storage directly today.
+This eliminates cloud SDK boilerplate, handles authentication automatically, and enables full data lineage tracking.
 
 ## Philosophy
 
-Valohai separates data access from code. Inputs are declared in `valohai.yaml` with cloud storage URLs. Valohai downloads them to `/valohai/inputs/{name}/` before your code runs. Outputs are saved to `/valohai/outputs/` and automatically uploaded. No boto3, no credentials in code, no download logic.
+Valohai separates data access from code.
+Inputs are declared in `valohai.yaml` with cloud storage URLs.
+Valohai downloads them to `/valohai/inputs/{name}/` before your code runs.
+Outputs are saved to `/valohai/outputs/` and automatically uploaded.
+No boto3, no credentials in code, no download logic.
 
 ## Finding Existing Data
 
-Before adding an input, check what the project already has. Every output file of every execution is a datum with a stable `datum://` URL, and some have aliases.
+Before adding an input, check what the project already has.
+Every output file of every execution is a datum with a stable `datum://` URL, and some have aliases.
 
 ```shell
 # Newest files, with the execution that produced each
@@ -33,9 +39,11 @@ vh --output-format json alias list 2>/dev/null \
 vh --output-format json execution outputs 42 2>/dev/null | jq -r '.[] | [.name, "datum://" + .id] | @tsv'
 ```
 
-Use a `datum://` URL or an alias as an input's `default`, or pass it for one run: `vh execution run train --adhoc --dataset=datum://<id>`. An alias is resolved to a file when the execution is created.
+Use a `datum://` URL or an alias as an input's `default`, or pass it for one run: `vh execution run train --adhoc --dataset=datum://<id>`.
+An alias is resolved to a file when the execution is created.
 
-A plain `https://` URL also works as an input. Whatever the source, the file lands at `/valohai/inputs/<input name>/<original file name>`.
+A plain `https://` URL also works as an input.
+Whatever the source, the file lands at `/valohai/inputs/<input name>/<original file name>`.
 
 ## Step-by-Step: Inputs
 
@@ -53,9 +61,13 @@ Look for patterns like:
 
 ### Design Principle: Always Set Default Values for Inputs
 
-**IMPORTANT**: Whenever possible, give every input a `default` value so the step can run independently without a pipeline. This lets users test individual steps with `vh execution run step-name --adhoc`. Pipeline edges override defaults at runtime.
+**IMPORTANT**: Whenever possible, give every input a `default` value so the step can run independently without a pipeline.
+This lets users test individual steps with `vh execution run step-name --adhoc`.
+Pipeline edges override defaults at runtime.
 
-Look for default values in the existing code, README, documentation, config files, or data paths already referenced in the project. Only add a default if you can find a real, meaningful value. Do not invent placeholder URLs or dummy paths.
+Look for default values in the existing code, README, documentation, config files, or data paths already referenced in the project.
+Only add a default if you can find a real, meaningful value.
+Do not invent placeholder URLs or dummy paths.
 
 ### 2. Define Inputs in valohai.yaml
 
@@ -206,7 +218,8 @@ df.to_csv("/valohai/outputs/results.csv")
 plt.savefig("/valohai/outputs/loss_curve.png")
 ```
 
-That's the only change needed. Valohai automatically uploads everything in `/valohai/outputs/` to your configured cloud storage when the execution completes.
+That's the only change needed.
+Valohai automatically uploads everything in `/valohai/outputs/` to your configured cloud storage when the execution completes.
 
 ### 3. Directory Structure in Outputs
 
@@ -240,9 +253,11 @@ for epoch in range(epochs):
 
 ### 5. Package Large Numbers of Output Files
 
-**IMPORTANT**: If your code produces thousands of individual files (e.g., preprocessed images, tokenized text shards, tile crops), **package them into a single archive** before writing to `/valohai/outputs/`. Do NOT write thousands of small files individually.
+**IMPORTANT**: If your code produces thousands of individual files (e.g., preprocessed images, tokenized text shards, tile crops), **package them into a single archive** before writing to `/valohai/outputs/`.
+Do NOT write thousands of small files individually.
 
-Valohai makes a separate HTTPS request with a presigned URL for every file it uploads and downloads. With tens of thousands of small files, you'll spend more time on HTTP overhead than actual data transfer.
+Valohai makes a separate HTTPS request with a presigned URL for every file it uploads and downloads.
+With tens of thousands of small files, you'll spend more time on HTTP overhead than actual data transfer.
 
 Use `tar` (without compression) to bundle files — this keeps packaging fast while eliminating the per-file HTTP overhead:
 
@@ -265,11 +280,14 @@ with tarfile.open("/valohai/outputs/processed_images.tar", "w") as tar:
     tar.add(output_dir, arcname="processed_images")
 ```
 
-**Rule of thumb**: If you're writing more than ~1,000 files to outputs, tar them up. A few large files are always faster than many small ones on Valohai.
+**Rule of thumb**: If you're writing more than ~1,000 files to outputs, tar them up.
+A few large files are always faster than many small ones on Valohai.
 
 ### 6. No Need to Declare Outputs in YAML
 
-You do **not** need to add an `outputs` section to `valohai.yaml`. Any file your code writes to `/valohai/outputs/` is automatically captured and uploaded. Just save files there and Valohai handles the rest.
+You do **not** need to add an `outputs` section to `valohai.yaml`.
+Any file your code writes to `/valohai/outputs/` is automatically captured and uploaded.
+Just save files there and Valohai handles the rest.
 
 ## Validate the YAML
 
@@ -279,7 +297,8 @@ You do **not** need to add an `outputs` section to `valohai.yaml`. Any file your
 vh lint
 ```
 
-This catches issues like invalid input names, bad URL formats in defaults, and YAML syntax errors. Fix any errors before running.
+This catches issues like invalid input names, bad URL formats in defaults, and YAML syntax errors.
+Fix any errors before running.
 
 ## Common Migration Patterns
 
@@ -332,11 +351,13 @@ This references a specific versioned file by its alias, enabling reproducible pi
 
 ## Creating Datasets with JSONL Metadata
 
-Valohai uses a special metadata file (`valohai.metadata.jsonl`) to create and version datasets. Write this file to `/valohai/outputs/` alongside your output files.
+Valohai uses a special metadata file (`valohai.metadata.jsonl`) to create and version datasets.
+Write this file to `/valohai/outputs/` alongside your output files.
 
 ### Before Creating a Dataset Version: Check Existing Versions
 
-**IMPORTANT**: When creating a dataset version that builds on a previous version (using `from`), **always confirm with the user** which dataset version or alias to base it on. Do not guess or hardcode version numbers.
+**IMPORTANT**: When creating a dataset version that builds on a previous version (using `from`), **always confirm with the user** which dataset version or alias to base it on.
+Do not guess or hardcode version numbers.
 
 Use the CLI to fetch available data and aliases in the project:
 

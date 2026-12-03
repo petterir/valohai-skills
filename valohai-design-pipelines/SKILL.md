@@ -24,7 +24,8 @@ Valohai automatically executes nodes in the right order, passes data between ste
 
 ### 1. Identify Pipeline Stages
 
-Examine the ML project to find distinct stages. Common patterns:
+Examine the ML project to find distinct stages.
+Common patterns:
 
 **Standard ML Pipeline:**
 ```
@@ -73,13 +74,17 @@ Steps that don't depend on each other can run in parallel:
 
 ### Design Principle: Every Step Should Run Independently
 
-**IMPORTANT**: Whenever possible, give every input a `default` value so each step can be tested and debugged on its own with `vh execution run step-name --adhoc`. Pipeline edges override these defaults at runtime.
+**IMPORTANT**: Whenever possible, give every input a `default` value so each step can be tested and debugged on its own with `vh execution run step-name --adhoc`.
+Pipeline edges override these defaults at runtime.
 
-Look for default values in the existing code, README, documentation, config files, or data paths already referenced in the project. Only add a default if you can find a real, meaningful value. Do not invent placeholder URLs or dummy paths - leave the input without a default if no real value is available.
+Look for default values in the existing code, README, documentation, config files, or data paths already referenced in the project.
+Only add a default if you can find a real, meaningful value.
+Do not invent placeholder URLs or dummy paths - leave the input without a default if no real value is available.
 
 ### 1. Ensure Steps Are Defined First
 
-Each pipeline node references an existing step. Define all steps before the pipeline:
+Each pipeline node references an existing step.
+Define all steps before the pipeline:
 
 ```yaml
 - step:
@@ -456,7 +461,9 @@ vh pipeline run training-pipeline --adhoc --train.epochs=200 --learning_rate=0.0
 vh pipeline run training-pipeline --adhoc --reuse=12:preprocess,train
 ```
 
-`valohai-run` covers the rest: running from a commit, following a pipeline's nodes, and stopping. `valohai-debug` covers finding the node that failed. To start the pipeline from another service over HTTP, `vh pipeline convert-to-api` prints the API payload for it.
+`valohai-run` covers the rest: running from a commit, following a pipeline's nodes, and stopping.
+`valohai-debug` covers finding the node that failed.
+To start the pipeline from another service over HTTP, `vh pipeline convert-to-api` prints the API payload for it.
 
 ## Edge Cases
 
