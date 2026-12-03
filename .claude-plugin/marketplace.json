@@ -49,6 +49,11 @@
       "name": "valohai-debug",
       "description": "Diagnose failed, stuck or wrong Valohai executions, pipelines and tasks",
       "source": "./valohai-debug"
+    },
+    {
+      "name": "valohai-experiment",
+      "description": "Run sweeps and compare Valohai executions to find better parameters",
+      "source": "./valohai-experiment"
     }
   ]
 }
