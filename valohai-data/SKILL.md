@@ -149,11 +149,16 @@ df = pd.read_csv('/tmp/train.csv')
 #### After (Valohai)
 
 ```python
+import os
 import pandas as pd
 
-# Files are already downloaded to /valohai/inputs/
-df = pd.read_csv("/valohai/inputs/training-data/train.csv")
+# Files are already downloaded. VH_INPUTS_DIR is /valohai/inputs on Valohai.
+INPUTS = os.environ.get("VH_INPUTS_DIR", "/valohai/inputs")
+df = pd.read_csv(os.path.join(INPUTS, "training-data", "train.csv"))
 ```
+
+Reading the directory from `VH_INPUTS_DIR` lets the same code run outside Valohai with the variable pointed at a local directory.
+The shorter examples below write `/valohai/inputs` out in full; use `INPUTS` in real code.
 
 #### Reading Multiple Input Files
 
@@ -200,7 +205,7 @@ Look for:
 
 ### 2. Update Save Paths
 
-Simply change the output path to `/valohai/outputs/`:
+Save into the directory that the environment variable `VH_OUTPUTS_DIR` names, which is `/valohai/outputs` on Valohai:
 
 #### Before
 
@@ -213,13 +218,20 @@ plt.savefig("loss_curve.png")
 #### After
 
 ```python
-model.save("/valohai/outputs/model.h5")
-df.to_csv("/valohai/outputs/results.csv")
-plt.savefig("/valohai/outputs/loss_curve.png")
+import os
+
+OUTPUTS = os.environ.get("VH_OUTPUTS_DIR", "/valohai/outputs")
+
+model.save(os.path.join(OUTPUTS, "model.h5"))
+df.to_csv(os.path.join(OUTPUTS, "results.csv"))
+plt.savefig(os.path.join(OUTPUTS, "loss_curve.png"))
 ```
 
 That's the only change needed.
-Valohai automatically uploads everything in `/valohai/outputs/` to your configured cloud storage when the execution completes.
+Valohai automatically uploads everything in that directory to your configured cloud storage when the execution completes.
+
+Reading the directory from the variable lets the script be rehearsed outside Valohai with `VH_OUTPUTS_DIR` pointed at a local directory (see `valohai-run`).
+The shorter examples below write `/valohai/outputs` out in full; use `OUTPUTS` in real code.
 
 ### 3. Directory Structure in Outputs
 
@@ -318,9 +330,12 @@ parser.add_argument("--n_estimators", type=int, default=100)
 parser.add_argument("--max_depth", type=int, default=10)
 args = parser.parse_args()
 
+INPUTS = os.environ.get("VH_INPUTS_DIR", "/valohai/inputs")
+OUTPUTS = os.environ.get("VH_OUTPUTS_DIR", "/valohai/outputs")
+
 # Load data from Valohai inputs
-train_df = pd.read_csv("/valohai/inputs/training-data/train.csv")
-test_df = pd.read_csv("/valohai/inputs/test-data/test.csv")
+train_df = pd.read_csv(os.path.join(INPUTS, "training-data", "train.csv"))
+test_df = pd.read_csv(os.path.join(INPUTS, "test-data", "test.csv"))
 
 X_train, y_train = train_df.drop("target", axis=1), train_df["target"]
 X_test, y_test = test_df.drop("target", axis=1), test_df["target"]
@@ -334,7 +349,7 @@ accuracy = accuracy_score(y_test, model.predict(X_test))
 print(json.dumps({"accuracy": round(accuracy, 4)}))
 
 # Save model to Valohai outputs
-joblib.dump(model, "/valohai/outputs/model.pkl")
+joblib.dump(model, os.path.join(OUTPUTS, "model.pkl"))
 ```
 
 ### Using datum:// References in Pipelines
@@ -507,8 +522,8 @@ inputs:
 
 Every Valohai execution has:
 - `/valohai/repository/` - Your code (working directory)
-- `/valohai/inputs/{input-name}/` - Downloaded input files (read-only)
-- `/valohai/outputs/` - Write output files here
+- `/valohai/inputs/{input-name}/` - Downloaded input files (read-only). The environment variable `VH_INPUTS_DIR` holds `/valohai/inputs`
+- `/valohai/outputs/` - Write output files here. The environment variable `VH_OUTPUTS_DIR` holds this path
 - `/valohai/config/parameters.json` - Auto-generated parameter config
 
 ## Edge Cases
@@ -516,7 +531,7 @@ Every Valohai execution has:
 - Input directories are read-only - never write to `/valohai/inputs/`
 - Input names in YAML map to directory names under `/valohai/inputs/`
 - If multiple files have the same name across different default URLs, they overwrite each other
-- When running locally (not on Valohai), `/valohai/inputs/` won't exist - consider adding a fallback path for local development
+- When running locally (not on Valohai), `/valohai/inputs/` and `/valohai/outputs/` won't exist - read both directories from `VH_INPUTS_DIR` and `VH_OUTPUTS_DIR` and set those to local directories
 - No file size limits on outputs
 - Any file type is supported for both inputs and outputs
 - Wildcard inputs: all matching files are downloaded to the same directory
